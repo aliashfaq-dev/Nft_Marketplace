@@ -21,7 +21,7 @@ contract FactoryTest {
     }
 
     function testBuyerCanApproveAndBuyNFT() public {
-        factory.createProject("Pay Token","PAY",1_000 ether,"Paid NFT","PNFT","ipfs://metadata/",5 ether,address(this));
+        factory.createProject("Pay Token","PAY",1_000 ether,"Paid NFT","PNFT","ipfs://metadata/",5 ether,address(0xBEEF));
         (,address tokenAddress,address nftAddress,address saleAddress,)=factory.getProject(0);
         MyToken token=MyToken(tokenAddress);
         TokenToNFT sale=TokenToNFT(saleAddress);
@@ -30,7 +30,8 @@ contract FactoryTest {
         require(mintedId==1,"first token id");
         require(MyNFT(nftAddress).ownerOf(mintedId)==address(this),"buyer owns NFT");
         require(sale.totalSold()==1,"sold counter");
-        require(token.balanceOf(address(this))==995 ether,"payment transferred to treasury");
+        require(token.balanceOf(address(this))==995 ether,"buyer balance");
+        require(token.balanceOf(address(0xBEEF))==5 ether,"treasury received payment");
     }
 
     function testCreatorIndexIsRecorded() public {
